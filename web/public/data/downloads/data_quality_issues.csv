@@ -1,0 +1,36 @@
+file,code,issue,rows_affected,action
+train.csv,date_format,Date in a non-standard format (10 formats seen),9821,Parsed to YYYY-MM
+train.csv,date_future_typo,Impossible future date (e.g. 2062-10),30,Digit transposition corrected to last history month; Record_ID order confirms
+train.csv,ym_mismatch,Year/Month disagree with Date,246,Rebuilt from Date (rule 1)
+train.csv,sku_format,"SKU_ID format variant (case, _, no dash, unpadded, spaces)",3683,Normalised to AAA-NNN
+train.csv,region_label,"Region label variant (abbreviation, spacing, case)",6117,Mapped to 6 canonical regions
+train.csv,region_blank,Region blank,737,Recovered from Record_ID sequence neighbours
+train.csv,channel_label,Sales_Channel label variant,3683,Mapped to 4 canonical channels
+train.csv,customer_label,"Customer_Name variant (case, spacing, Inc., typos)",2455,Fuzzy-matched to canonical customer
+train.csv,family_blank,Product_Family blank,1228,Filled from sku_master
+train.csv,desc_blank,SKU_Description blank,982,Filled from sku_master
+train.csv,dup_exact,"Duplicate Record_ID, identical reload",2950,Dropped (rule 2)
+train.csv,dup_restated,"Duplicate Record_ID, values restated",732,Kept latest Load_Timestamp (rule 2)
+train.csv,price_x100,Price x100 (entered in cents),614,Price divided by 100
+train.csv,price_x10,Price and revenue x10,385,Price and revenue divided by 10
+train.csv,price_currency,"Price in EUR, not USD (ratio about 0.89 to list)",498,Replaced by USD list price
+train.csv,price_zero,Price 0 while units > 0,295,List price imputed
+train.csv,units_negative,Negative units (sign error; size matches normal level),491,Absolute value
+train.csv,units_x10,Units x10 (revenue consistent with 1/10),277,Units = revenue / price
+train.csv,units_x100,Units x100 (revenue consistent with 1/100),50,Units = revenue / price
+train.csv,units_thousands_sep,Units with thousands separator and scale error,41,Units = revenue / price
+train.csv,revenue_x10,Revenue x10 with normal units and price,425,Revenue recomputed
+train.csv,units_blank_zero_order,"Units blank, price 0 and revenue 0 or blank: a no-order row",667,Units = 0
+train.csv,units_blank_recovered,Units blank or '-' but revenue present,2545,Units = revenue / price
+train.csv,units_unrecoverable,"Units and revenue blank, price > 0",332,Imputed from series neighbours (flagged)
+train.csv,revenue_blank,Revenue blank,48,Recomputed as units x price
+train.csv,revenue_mismatch,Units x price does not equal revenue,916,Revenue recomputed from cleaned units and price
+train.csv,missing_row,Row missing inside a series (gap in Record_ID sequence),956,"Row re-created; units imputed, not zero (rule 3)"
+sku_master.csv,master_bu_conflict,Business_Unit contradicts the family's BU in transactions,1,Transactions used
+sku_master.csv,master_launch_conflict,Launch_Date later than first recorded sale,1,First sale used as effective launch
+macro_indicators.csv,macro_duplicate_month,Duplicate month,1,First kept
+macro_indicators.csv,macro_unit_error,Indicator stored as a fraction instead of percent for a whole year,12,Auto_Production_YoY_Pct 2019-01..2019-12: x100 (stored as fraction)
+macro_indicators.csv,macro_decimal_shift,Decimal-shift outlier,1,ISM_Manufacturing_PMI 2023-05: decimal shift x10 (4.79 -> 47.9)
+macro_indicators.csv,macro_blank,Blank value,5,Vehicle_Inventory_Days 2019-07: linear interpolation; New_Vehicle_Orders_Index 2023-08: linear interpolation; Industrial_Util_Rate_Pct 2021-02: linear interpolation; Fuel_Price_Index 2020-09: linear interpolation; EV_Adoption_Index 2024-11: linear interpolation
+inventory_stockouts.csv,fill_rate_mismatch,Fill_Rate_Pct does not match Shipped / (Requested + Carried_In),4558,Recomputed
+inventory_stockouts.csv,stockout_file_incomplete,Carried-in backorders from a month that is not listed (proof the file is incomplete),64,Unlisted shortage months inferred (see demand reconstruction)
