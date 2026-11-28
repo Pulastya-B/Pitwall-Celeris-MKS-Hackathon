@@ -7,6 +7,9 @@ import { BRAND } from './lib/brand'
 const Overview = lazy(() => import('./pages/Overview'))
 const DataHealth = lazy(() => import('./pages/DataHealth'))
 const DemandExplorer = lazy(() => import('./pages/DemandExplorer'))
+const AnomalyMonitor = lazy(() => import('./pages/AnomalyMonitor'))
+const Stockouts = lazy(() => import('./pages/Stockouts'))
+const LeadLag = lazy(() => import('./pages/LeadLag'))
 
 const CoreCtx = createContext<Core | null>(null)
 export function useCore(): Core {
@@ -63,6 +66,9 @@ export default function App() {
             <Route path="/" element={<Overview />} />
             <Route path="/data-health" element={<DataHealth />} />
             <Route path="/demand-explorer" element={<DemandExplorer />} />
+            <Route path="/anomalies" element={<AnomalyMonitor />} />
+            <Route path="/stockouts" element={<Stockouts />} />
+            <Route path="/lead-lag" element={<LeadLag />} />
           </Route>
         </Routes>
       </HashRouter>
