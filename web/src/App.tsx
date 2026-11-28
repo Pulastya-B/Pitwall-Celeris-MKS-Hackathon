@@ -5,6 +5,8 @@ import { Layout, Logo } from './components/Layout'
 import { startTour } from './lib/tour'
 import { BRAND } from './lib/brand'
 const Overview = lazy(() => import('./pages/Overview'))
+const DataHealth = lazy(() => import('./pages/DataHealth'))
+const DemandExplorer = lazy(() => import('./pages/DemandExplorer'))
 
 const CoreCtx = createContext<Core | null>(null)
 export function useCore(): Core {
@@ -59,6 +61,8 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<Overview />} />
+            <Route path="/data-health" element={<DataHealth />} />
+            <Route path="/demand-explorer" element={<DemandExplorer />} />
           </Route>
         </Routes>
       </HashRouter>
