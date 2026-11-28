@@ -4,6 +4,7 @@ import { loadCore, type Core } from './data/load'
 import { Layout, Logo } from './components/Layout'
 import { startTour } from './lib/tour'
 import { BRAND } from './lib/brand'
+const Overview = lazy(() => import('./pages/Overview'))
 
 const CoreCtx = createContext<Core | null>(null)
 export function useCore(): Core {
@@ -57,6 +58,7 @@ export default function App() {
         <TourHost core={core} />
         <Routes>
           <Route element={<Layout />}>
+            <Route path="/" element={<Overview />} />
           </Route>
         </Routes>
       </HashRouter>
