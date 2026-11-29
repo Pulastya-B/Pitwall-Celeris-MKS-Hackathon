@@ -91,7 +91,7 @@ export function sumRange(a: (number | null)[], from: number, to: number) {
 export const fmt = {
   int: (v: number) => Math.round(v).toLocaleString('en-US'),
   compact: (v: number) => Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(v),
-  usd: (v: number) => '$' + Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(v),
+  usd: (v: number) => (v < 0 ? '-$' : '$') + Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(Math.abs(v)),
   pct: (v: number, d = 1) => `${v > 0 ? '+' : ''}${v.toFixed(d)}%`,
   month: (m: string) => { const [y, mo] = m.split('-'); return `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(mo) - 1]} ${y}` },
 }

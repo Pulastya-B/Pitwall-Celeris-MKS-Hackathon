@@ -254,3 +254,6 @@ input[type='range'].rng::-moz-range-thumb { width: 14px; height: 14px; border-ra
 .driver-popover.app-tour .driver-popover-arrow-side-right.driver-popover-arrow { border-right-color: var(--panel); }
 .driver-popover.app-tour .driver-popover-arrow-side-top.driver-popover-arrow { border-top-color: var(--panel); }
 .driver-popover.app-tour .driver-popover-arrow-side-bottom.driver-popover-arrow { border-bottom-color: var(--panel); }
+
+/* Short laptop screens (e.g. 1366x768): hide the status card so every page link fits without scrolling the rail. */
+@media (max-height: 820px) { .rail-status { display: none; } }

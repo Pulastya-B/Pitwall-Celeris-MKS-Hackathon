@@ -71,7 +71,7 @@ function Rail({ mobile = false }: { mobile?: boolean }) {
           <BookOpen size={16} aria-hidden />{!collapsed && 'How we built this'}
         </button>
         {!collapsed && (
-          <div className="rounded-lg border border-line bg-panel p-3 text-[12px] leading-snug text-ink-3">
+          <div className="rail-status rounded-lg border border-line bg-panel p-3 text-[12px] leading-snug text-ink-3">
             <div className="flex items-center gap-2 text-ink">
               <span className={`h-2 w-2 rounded-full ${checks.ok === checks.total ? 'bg-[var(--good-mark)]' : 'bg-[var(--warn-mark)]'}`} aria-hidden />
               <span className="font-medium">{checks.ok} of {checks.total} submission checks pass</span>

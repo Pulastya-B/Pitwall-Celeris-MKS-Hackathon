@@ -56,8 +56,18 @@ export default function ForecastAccuracy() {
   const fams = core.meta.families, regs = core.meta.regions, hbs = bt.horizon_buckets
   const summ = [...bt.summary].sort((a, b) => a.wape - b.wape)
   const famBias = fams.map((fm) => { const r = bt.by_family.filter((x) => x.family === fm && x.method === 'p50'); return r.reduce((s, x) => s + x.bias, 0) / (r.length || 1) })
-  const abl = bt.ablation
-  const steps = abl.slice(1).map((a, i) => ({ label: a.label, drop: abl[i].wape - a.wape }))
+  // A true ladder: each bar adds one idea to the one before. Seasonal naive is drawn as a reference line, not a step.
+  const LADDER: Record<string, { bar: string; step: string }> = {
+    moving_avg_12: { bar: '12-month moving average', step: '' },
+    core_smooth: { bar: '+ level, seasonality, lifecycle', step: 'Level, seasonality and lifecycle rules' },
+    core: { bar: '+ ordering-cycle placement', step: 'Placing orders in the right months' },
+    l1: { bar: '+ global LightGBM', step: 'The global LightGBM model' },
+    p50: { bar: '+ Tweedie blend (final)', step: 'Blending in the Tweedie model' },
+  }
+  const abl = Object.keys(LADDER).map((m) => bt.ablation.find((a) => a.method === m)).filter((a): a is NonNullable<typeof a> => !!a)
+    .map((a) => ({ ...a, label: LADDER[a.method].bar }))
+  const snaiveWape = bt.ablation.find((a) => a.method === 'seasonal_naive')?.wape
+  const steps = abl.slice(1).map((a, i) => ({ label: LADDER[a.method].step, drop: abl[i].wape - a.wape }))
   const biggest = [...steps].sort((a, b) => b.drop - a.drop)[0]
   const better = 100 * (1 - k.backtest_wape_final / k.backtest_wape_seasonal_naive)
   const ignored = f.sku.length > 0 || f.channel.length > 0 || f.customer.length > 0
@@ -122,14 +132,15 @@ export default function ForecastAccuracy() {
           <p className="mt-4 border-t border-line pt-3 text-[12.5px] text-ink-3">The whisker shows the spread between the easiest and hardest cutoff. A short whisker means the result does not depend on when you test it.</p>
         </Panel>
         <Panel title="What each layer is worth" sub={biggest ? `Biggest single step: ${biggest.label}, ${biggest.drop.toFixed(1)} points` : undefined}
-          info="Mean WAPE over the 3 cutoffs as each idea is added. The biggest single step is placing orders in the right months for customers who order every 2 to 6 months.">
+          info="Mean WAPE over the 3 cutoffs as each idea is added to the one before; the dashed line is seasonal naive for reference. The biggest single step is placing orders in the right months for customers who order every 2 to 6 months.">
           <EChart height={310} label="WAPE as each modelling layer is added" option={{
-            grid: { left: 44, right: 12, top: 26, bottom: 84 }, tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (ps: any) => tip(ps[0].axisValue, [{ label: 'Mean WAPE', value: `${Number(ps[0].value).toFixed(1)}%` }]) },
-            xAxis: { type: 'category', data: abl.map((a) => a.label), axisLabel: { interval: 0, rotate: 24, fontSize: 11 } },
+            grid: { left: 44, right: 12, top: 26, bottom: 56 }, tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (ps: any) => tip(ps[0].axisValue, [{ label: 'Mean WAPE', value: `${Number(ps[0].value).toFixed(1)}%` }]) },
+            xAxis: { type: 'category', data: abl.map((a) => a.label), axisLabel: { interval: 0, rotate: 0, width: 88, overflow: 'break', fontSize: 11, lineHeight: 14 } },
             yAxis: { type: 'value', min: 0, axisLabel: { formatter: '{value}%' } },
-            series: [{ type: 'bar', barWidth: '52%', data: abl.map((a) => ({ value: a.wape, itemStyle: { color: a.method === 'p50' ? T.brand : T.ink3 + '88', borderRadius: [5, 5, 0, 0] } })), label: { show: true, position: 'top', color: T.ink2, fontWeight: 600, formatter: (p: any) => `${Number(p.value).toFixed(1)}%` } }],
+            series: [{ type: 'bar', barWidth: '52%', data: abl.map((a) => ({ value: a.wape, itemStyle: { color: a.method === 'p50' ? T.brand : T.ink3 + '88', borderRadius: [5, 5, 0, 0] } })), label: { show: true, position: 'top', color: T.ink2, fontWeight: 600, formatter: (p: any) => `${Number(p.value).toFixed(1)}%` },
+              markLine: snaiveWape == null ? undefined : { symbol: 'none', silent: true, lineStyle: { color: T.ink3, type: 'dashed' }, label: { formatter: `Seasonal naive ${snaiveWape.toFixed(1)}%`, position: 'insideEndTop', color: T.ink2, fontSize: 11 }, data: [{ yAxis: snaiveWape }] } }],
           }} />
-          {biggest && <div className="mt-3"><Takeaway>{biggest.label} pays the most: on its own it takes {biggest.drop.toFixed(1)} points off the error.</Takeaway></div>}
+          {biggest && <div className="mt-3"><Takeaway>{biggest.label} pays the most: that step alone takes {biggest.drop.toFixed(1)} points off the error.</Takeaway></div>}
         </Panel>
       </div>
 
