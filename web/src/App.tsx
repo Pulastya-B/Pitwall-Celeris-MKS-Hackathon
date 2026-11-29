@@ -8,6 +8,9 @@ const Overview = lazy(() => import('./pages/Overview'))
 const DataHealth = lazy(() => import('./pages/DataHealth'))
 const DemandExplorer = lazy(() => import('./pages/DemandExplorer'))
 const AnomalyMonitor = lazy(() => import('./pages/AnomalyMonitor'))
+const ForecastAccuracy = lazy(() => import('./pages/ForecastAccuracy'))
+const Xray = lazy(() => import('./pages/Xray'))
+const Lifecycle = lazy(() => import('./pages/Lifecycle'))
 const Stockouts = lazy(() => import('./pages/Stockouts'))
 const LeadLag = lazy(() => import('./pages/LeadLag'))
 
@@ -67,6 +70,9 @@ export default function App() {
             <Route path="/data-health" element={<DataHealth />} />
             <Route path="/demand-explorer" element={<DemandExplorer />} />
             <Route path="/anomalies" element={<AnomalyMonitor />} />
+            <Route path="/forecast" element={<ForecastAccuracy />} />
+            <Route path="/xray" element={<Xray />} />
+            <Route path="/lifecycle" element={<Lifecycle />} />
             <Route path="/stockouts" element={<Stockouts />} />
             <Route path="/lead-lag" element={<LeadLag />} />
           </Route>
