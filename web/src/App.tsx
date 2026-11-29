@@ -10,9 +10,13 @@ const DemandExplorer = lazy(() => import('./pages/DemandExplorer'))
 const AnomalyMonitor = lazy(() => import('./pages/AnomalyMonitor'))
 const ForecastAccuracy = lazy(() => import('./pages/ForecastAccuracy'))
 const Xray = lazy(() => import('./pages/Xray'))
+const Actions = lazy(() => import('./pages/Actions'))
+const WhatIf = lazy(() => import('./pages/WhatIf'))
+const Procurement = lazy(() => import('./pages/Procurement'))
 const Lifecycle = lazy(() => import('./pages/Lifecycle'))
 const Stockouts = lazy(() => import('./pages/Stockouts'))
 const LeadLag = lazy(() => import('./pages/LeadLag'))
+const Downloads = lazy(() => import('./pages/Downloads'))
 
 const CoreCtx = createContext<Core | null>(null)
 export function useCore(): Core {
@@ -72,9 +76,13 @@ export default function App() {
             <Route path="/anomalies" element={<AnomalyMonitor />} />
             <Route path="/forecast" element={<ForecastAccuracy />} />
             <Route path="/xray" element={<Xray />} />
+            <Route path="/actions" element={<Actions />} />
+            <Route path="/what-if" element={<WhatIf />} />
+            <Route path="/procurement" element={<Procurement />} />
             <Route path="/lifecycle" element={<Lifecycle />} />
             <Route path="/stockouts" element={<Stockouts />} />
             <Route path="/lead-lag" element={<LeadLag />} />
+            <Route path="/downloads" element={<Downloads />} />
           </Route>
         </Routes>
       </HashRouter>
